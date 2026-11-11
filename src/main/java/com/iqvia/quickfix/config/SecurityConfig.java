@@ -62,12 +62,11 @@ public class SecurityConfig {
                         // Temporärer Test-Endpunkt für den E-Mail-Versand.
                         .requestMatchers("/api/test/**").permitAll()
 
-                        // ---------- Nur ADMIN
-                        .requestMatchers("/api/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-
                         // ---------- ADMIN und SUPPORT -- Ticket-Aktionen
                         .requestMatchers("/api/support/**").hasAnyRole("ADMIN", "SUPPORT")
+
+                        .requestMatchers(HttpMethod.GET, "/api/users/support")
+                            .hasAnyRole("SUPPORT", "ADMIN")
 
                         .requestMatchers(HttpMethod.PATCH, "/api/tickets/*/assign")
                             .hasAnyRole("SUPPORT", "ADMIN")
@@ -81,7 +80,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/tickets/*/close")
                             .hasAnyRole("SUPPORT", "ADMIN")
 
-
+                        // ---------- Nur ADMIN
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         // ---------- Alle angemeldeten Benutzer
                         .requestMatchers("/api/tickets/**").authenticated()

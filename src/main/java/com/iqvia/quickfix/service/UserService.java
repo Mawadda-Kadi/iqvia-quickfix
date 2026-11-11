@@ -1,6 +1,7 @@
 package com.iqvia.quickfix.service;
 
 import com.iqvia.quickfix.dto.UserDtos;
+import com.iqvia.quickfix.entity.Role;
 import com.iqvia.quickfix.entity.User;
 import com.iqvia.quickfix.exception.EmailAlreadyExistsException;
 import com.iqvia.quickfix.exception.PasswordsDoNotMatchException;
@@ -40,6 +41,14 @@ public class UserService {
     public UserDtos.UserResponse getUserById(Long id) {
         User user = getUserEntityById(id);
         return toUserResponse(user);
+    }
+
+    // ----------- Find All Support Users
+    public List<UserDtos.UserResponse> findSupportUsers() {
+        return userRepository.findByRoleAndEnabledTrue(Role.SUPPORT)
+                .stream()
+                .map(this::toUserResponse)
+                .toList();
     }
 
     // ------------- Create User

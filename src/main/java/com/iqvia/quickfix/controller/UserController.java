@@ -29,6 +29,11 @@ public class UserController {
         return userService.getUserById(id);
     }
 
+    @GetMapping("/support")
+    public List<UserDtos.UserResponse> getSupportUsers() {
+        return userService.findSupportUsers();
+    }
+
     @PostMapping
     public UserDtos.UserResponse createUser(
             @Valid @RequestBody UserDtos.CreateUserRequest request
