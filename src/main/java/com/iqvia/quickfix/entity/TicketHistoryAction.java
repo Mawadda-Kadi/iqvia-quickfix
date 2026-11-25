@@ -1,0 +1,19 @@
+package com.iqvia.quickfix.entity;
+
+public enum TicketHistoryAction {
+    TICKET_CREATED,
+    TICKET_UPDATED,
+
+    TITLE_CHANGED,
+    DESCRIPTION_CHANGED,
+    CATEGORY_CHANGED,
+    PRIORITY_CHANGED,
+
+    STATUS_CHANGED,
+
+    SUPPORT_ASSIGNED,
+    SUPPORT_REMOVED,
+
+    ATTACHMENT_ADDED,
+    ATTACHMENT_REMOVED
+}

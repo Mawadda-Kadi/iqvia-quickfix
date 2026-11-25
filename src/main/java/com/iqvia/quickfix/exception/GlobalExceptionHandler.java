@@ -3,7 +3,9 @@ package com.iqvia.quickfix.exception;
 import com.iqvia.quickfix.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
@@ -29,6 +31,19 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(error);
+    }
+
+    // 403 FORBIDDEN
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorResponse handleAccessDenied(
+            AccessDeniedException ex
+    ) {
+        return new ErrorResponse(
+                403,
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
     }
 
     // 400 BAD REQUEST

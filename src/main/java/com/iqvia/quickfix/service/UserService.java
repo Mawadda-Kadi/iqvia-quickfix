@@ -82,9 +82,30 @@ public class UserService {
 
     public UserDtos.UserResponse updateUser(
             Long id,
-            UserDtos.UpdateUserRequest request
+            UserDtos.UpdateUserRequest request,
+            String currentUsername
     ) {
         User user = getUserEntityById(id);
+
+        // verhindern, dass ein Administrator sich selbst deaktiviert oder seine eigene ADMIN-Rolle entfernt.
+        boolean isCurrentUser =
+                user.getUsername().equals(currentUsername);
+
+        if (isCurrentUser && !request.enabled()) {
+            throw new IllegalArgumentException(
+                    "Sie können Ihr eigenes Benutzerkonto nicht deaktivieren."
+            );
+        }
+
+        if (
+                isCurrentUser &&
+                        user.getRole() == Role.ADMIN &&
+                        request.role() != Role.ADMIN
+        ) {
+            throw new IllegalArgumentException(
+                    "Sie können Ihre eigene ADMIN-Rolle nicht entfernen."
+            );
+        }
 
         if (userRepository.existsByUsernameAndIdNot(request.username(), id)) {
             throw new UsernameAlreadyExistsException(request.username());

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class TicketDtos {
 
@@ -31,9 +32,13 @@ public class TicketDtos {
             TicketStatus status,
             Long creatorId,
             String creatorUsername,
-            Long assignedSupportId,
-            String assignedSupportUsername,
+            List<AssignedSupportResponse> assignedSupports,
             LocalDateTime createdAt,
             LocalDateTime updatedAt
+    ) {}
+
+    public record AssignedSupportResponse(
+            Long id,
+            String username
     ) {}
 }

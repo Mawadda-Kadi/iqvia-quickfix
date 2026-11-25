@@ -69,29 +69,46 @@ public class TicketController {
     @PatchMapping("/{id}/assign")
     public TicketDtos.TicketResponse assignSupport(
             @PathVariable Long id,
-            @RequestParam Long assignedSupportId
+            @RequestParam Long assignedSupportId,
+            Authentication authentication
     ) {
-        return ticketService.assignSupport(id, assignedSupportId);
+        return ticketService.assignSupport(id, assignedSupportId, authentication.getName());
+    }
+
+    @PatchMapping("/{id}/remove-support")
+    public TicketDtos.TicketResponse removeSupport(
+            @PathVariable Long id,
+            @RequestParam Long supportUserId,
+            Authentication authentication
+    ) {
+        return ticketService.removeSupport(
+                id,
+                supportUserId,
+                authentication.getName()
+        );
     }
 
     @PatchMapping("/{id}/resolve")
     public TicketDtos.TicketResponse resolveTicket(
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
-        return ticketService.resolveTicket(id);
+        return ticketService.resolveTicket(id, authentication.getName());
     }
 
     @PatchMapping("/{id}/reopen")
     public TicketDtos.TicketResponse reopenTicket(
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
-        return ticketService.reopenTicket(id);
+        return ticketService.reopenTicket(id, authentication.getName());
     }
 
     @PatchMapping("/{id}/close")
     public TicketDtos.TicketResponse closeTicket(
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
-        return ticketService.closeTicket(id);
+        return ticketService.closeTicket(id, authentication.getName());
     }
 }

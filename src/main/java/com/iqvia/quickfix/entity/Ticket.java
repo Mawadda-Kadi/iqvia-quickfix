@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "tickets")
@@ -38,9 +40,13 @@ public class Ticket {
     @JoinColumn(name = "creator_id", nullable = false)
     private User creator;
 
-    @ManyToOne
-    @JoinColumn(name = "assigned_support_id")
-    private User assignedSupport;
+    @ManyToMany
+    @JoinTable(
+            name = "ticket_support_users",
+            joinColumns = @JoinColumn(name = "ticket_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private Set<User> assignedSupports = new HashSet<>();
 
     @PrePersist
     public void onCreate() {

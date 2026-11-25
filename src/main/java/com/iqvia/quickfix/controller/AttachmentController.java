@@ -3,6 +3,9 @@ package com.iqvia.quickfix.controller;
 import com.iqvia.quickfix.dto.AttachmentDtos;
 import com.iqvia.quickfix.entity.Attachment;
 import com.iqvia.quickfix.service.AttachmentService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,12 +30,21 @@ public class AttachmentController {
         return attachmentService.findAttachmentsByTicketId(ticketId);
     }
 
+
     @GetMapping("/{id}")
-    public Attachment getAttachmentById(
+    public ResponseEntity<byte[]> downloadAttachment(
             @PathVariable Long ticketId,
             @PathVariable Long id
     ) {
-        return attachmentService.getAttachmentById(id);
+        Attachment attachment = attachmentService.getAttachmentById(id);
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + attachment.getFileName() + "\""
+                )
+                .contentType(MediaType.parseMediaType(attachment.getContentType()))
+                .body(attachment.getData());
     }
 
     @PostMapping
@@ -47,8 +59,9 @@ public class AttachmentController {
     @DeleteMapping("/{id}")
     public void deleteAttachment(
             @PathVariable Long ticketId,
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
-        attachmentService.deleteAttachment(id);
+        attachmentService.deleteAttachment(id, authentication.getName());
     }
 }

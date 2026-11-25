@@ -1,10 +1,7 @@
 package com.iqvia.quickfix.service;
 
 import com.iqvia.quickfix.dto.AttachmentDtos;
-import com.iqvia.quickfix.entity.Attachment;
-import com.iqvia.quickfix.entity.Role;
-import com.iqvia.quickfix.entity.Ticket;
-import com.iqvia.quickfix.entity.User;
+import com.iqvia.quickfix.entity.*;
 import com.iqvia.quickfix.exception.AttachmentNotFoundException;
 import com.iqvia.quickfix.exception.FileStorageException;
 import com.iqvia.quickfix.exception.InvalidAttachmentException;
@@ -23,15 +20,18 @@ public class AttachmentService {
     private final AttachmentRepository attachmentRepository;
     private final TicketService ticketService;
     private final UserService userService;
+    private final TicketHistoryService ticketHistoryService;
 
     public AttachmentService(
             AttachmentRepository attachmentRepository,
             TicketService ticketService,
-            UserService userService
+            UserService userService,
+            TicketHistoryService ticketHistoryService
     ) {
         this.attachmentRepository = attachmentRepository;
         this.ticketService = ticketService;
         this.userService = userService;
+        this.ticketHistoryService = ticketHistoryService;
     }
 
     // ------------ Find Attachments By Ticket ID
@@ -64,11 +64,15 @@ public class AttachmentService {
         Ticket ticket = ticketService.getTicketEntityById(ticketId);
         User uploadedBy = userService.getUserEntityByUsername(username);
 
-        if (uploadedBy.getRole() == Role.USER
-                && !ticket.getCreator().getId().equals(uploadedBy.getId())) {
-            throw new AccessDeniedException(
-                    "Kein Zugriff auf dieses Ticket."
-            );
+        boolean isAdmin = uploadedBy.getRole() == Role.ADMIN;
+
+        boolean isCreator = ticket.getCreator().getId().equals(uploadedBy.getId());
+
+        boolean isAssignedSupport = ticket.getAssignedSupports().stream()
+                        .anyMatch(support -> support.getId().equals(uploadedBy.getId()));
+
+        if (!isAdmin && !isCreator && !isAssignedSupport) {
+            throw new AccessDeniedException("Sie dürfen für dieses Ticket keine Anhänge hochladen.");
         }
 
         // Datei prüfen
@@ -117,15 +121,43 @@ public class AttachmentService {
 
         Attachment saved = attachmentRepository.save(attachment);
 
+        ticketHistoryService.record(
+                ticket,
+                uploadedBy,
+                TicketHistoryAction.ATTACHMENT_ADDED,
+                null,
+                saved.getFileName()
+        );
+
         return toAttachmentResponse(saved);
     }
 
     // ------------ Delete Attachment
 
-    public void deleteAttachment(Long id) {
+    public void deleteAttachment(Long id, String currentUsername) {
+
         Attachment attachment = getAttachmentEntityById(id);
+        User currentUser = userService.getUserEntityByUsername(currentUsername);
+        Ticket ticket = attachment.getTicket();
+        String fileName = attachment.getFileName();
+
+        boolean isAdmin = currentUser.getRole() == Role.ADMIN;
+
+        boolean isUploader = attachment.getUploadedBy().getId().equals(currentUser.getId());
+
+        if (!isAdmin && !isUploader) {
+            throw new AccessDeniedException("Sie dürfen diesen Anhang nicht löschen.");
+        }
 
         attachmentRepository.delete(attachment);
+
+        ticketHistoryService.record(
+                ticket,
+                currentUser,
+                TicketHistoryAction.ATTACHMENT_REMOVED,
+                fileName,
+                null
+        );
     }
 
     // ------------ Die hilfsmethoden --------------

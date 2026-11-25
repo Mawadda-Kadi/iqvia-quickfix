@@ -22,8 +22,11 @@ public class Attachment {
 
     private Long fileSize;
 
-    @Lob
-    @Column(name = "data")
+    @Column(
+            name = "data",
+            nullable = false,
+            columnDefinition = "bytea"
+    )
     private byte[] data;
 
     private LocalDateTime uploadedAt;

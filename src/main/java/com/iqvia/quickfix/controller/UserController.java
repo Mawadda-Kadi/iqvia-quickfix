@@ -4,6 +4,7 @@ import com.iqvia.quickfix.dto.UserDtos;
 import com.iqvia.quickfix.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -44,12 +45,13 @@ public class UserController {
     @PutMapping("/{id}")
     public UserDtos.UserResponse updateUser(
             @PathVariable Long id,
-            @Valid @RequestBody UserDtos.UpdateUserRequest request
+            @Valid @RequestBody UserDtos.UpdateUserRequest request,
+            Authentication authentication
     ) {
-        return userService.updateUser(id, request);
+        return userService.updateUser(id, request, authentication.getName());
     }
 
-    @PutMapping("/{id}/reset-password")
+    @PatchMapping("/{id}/reset-password")
     public UserDtos.UserResponse resetPassword(
             @PathVariable Long id,
             @Valid @RequestBody UserDtos.ResetPasswordRequest request
