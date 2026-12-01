@@ -5,8 +5,10 @@ import com.iqvia.quickfix.entity.User;
 import com.iqvia.quickfix.service.TicketService;
 import com.iqvia.quickfix.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -57,13 +59,15 @@ public class TicketController {
         return ticketService.createTicket(request, authentication.getName());
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public TicketDtos.TicketResponse updateTicket(
             @PathVariable Long id,
-            @Valid @RequestBody TicketDtos.UpdateTicketRequest request,
+            @Valid @RequestPart("ticket") TicketDtos.UpdateTicketRequest request,
+            @RequestPart(value = "files", required = false)
+            List<MultipartFile> files,
             Authentication authentication
     ) {
-        return ticketService.updateTicket(id, request, authentication.getName());
+        return ticketService.updateTicket(id, request, files, authentication.getName());
     }
 
     @PatchMapping("/{id}/assign")

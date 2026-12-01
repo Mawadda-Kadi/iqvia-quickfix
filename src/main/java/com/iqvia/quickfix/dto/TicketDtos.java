@@ -3,9 +3,11 @@ package com.iqvia.quickfix.dto;
 import com.iqvia.quickfix.entity.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 public class TicketDtos {
 
@@ -19,8 +21,11 @@ public class TicketDtos {
     public record UpdateTicketRequest(
             @NotBlank String title,
             String description,
-            Category category,
-            Priority priority
+            @NotNull Category category,
+            @NotNull Priority priority,
+            @NotNull TicketStatus status,
+            @NotNull Set<@NotNull @Positive Long> assignedSupportIds,
+            @NotNull Set<@NotNull @Positive Long> attachmentIdsToDelete
     ) {}
 
     public record TicketResponse(
